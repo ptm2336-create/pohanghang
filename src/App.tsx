@@ -96,6 +96,9 @@ export default function App() {
   const [spots, setSpots] = useState<Spot[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('전체');
   const [selectedRegion, setSelectedRegion] = useState<string>('전체');
+  const [selectedColor, setSelectedColor] = useState<'전체' | PinColorKey>(
+    '전체'
+  );
   const [focusCenter, setFocusCenter] = useState<[number, number] | null>(null);
   const [dbStatus, setDbStatus] = useState<DbStatus>('loading');
   const [realtimeStatus, setRealtimeStatus] =
@@ -285,7 +288,9 @@ export default function App() {
     const matchCat =
       selectedCategory === '전체' || s.category === selectedCategory;
     const matchReg = selectedRegion === '전체' || s.region === selectedRegion;
-    return matchCat && matchReg;
+    const spotColor: PinColorKey = s.pin_color || 'blue';
+    const matchCol = selectedColor === '전체' || spotColor === selectedColor;
+    return matchCat && matchReg && matchCol;
   });
 
   const statusBadgeStyle = {
@@ -320,8 +325,7 @@ export default function App() {
         maxWidth: 780,
         margin: '0 auto',
         padding: 16,
-        fontFamily:
-          "'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
+        fontFamily: "'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",
         color: '#222',
         background: '#fff',
         minHeight: '100vh',
@@ -466,7 +470,6 @@ export default function App() {
           style={{ gridColumn: '1 / -1', padding: 6 }}
         />
 
-        {/* 새 장소 마커 색상 선택 */}
         <div
           style={{
             gridColumn: '1 / -1',
@@ -552,7 +555,7 @@ export default function App() {
       </div>
 
       <div
-        style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 16 }}
+        style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}
       >
         {REGIONS.map((reg) => (
           <button
@@ -577,6 +580,70 @@ export default function App() {
             {reg}
           </button>
         ))}
+      </div>
+
+      {/* 상단 마커 색상 필터 바 (클릭 시 해당 색상만 지도·목록에 표시) */}
+      <div
+        style={{
+          display: 'flex',
+          gap: 6,
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          marginBottom: 16,
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setSelectedColor('전체')}
+          style={{
+            padding: '4px 10px',
+            borderRadius: 16,
+            cursor: 'pointer',
+            fontSize: 12,
+            border: 'none',
+            background: selectedColor === '전체' ? '#334155' : '#f1f5f9',
+            color: selectedColor === '전체' ? '#fff' : '#334155',
+            fontWeight: selectedColor === '전체' ? 'bold' : 'normal',
+          }}
+        >
+          전체 색상
+        </button>
+
+        {PIN_COLORS.map((c) => {
+          const isActive = selectedColor === c.key;
+          return (
+            <button
+              key={c.key}
+              type="button"
+              onClick={() =>
+                setSelectedColor((prev) => (prev === c.key ? '전체' : c.key))
+              }
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '4px 10px',
+                borderRadius: 16,
+                cursor: 'pointer',
+                fontSize: 12,
+                border: isActive ? `2px solid ${c.hex}` : '1px solid #cbd5e1',
+                background: isActive ? '#f8fafc' : '#fff',
+                color: isActive ? c.hex : '#334155',
+                fontWeight: isActive ? 'bold' : 'normal',
+              }}
+            >
+              <span
+                style={{
+                  width: 9,
+                  height: 9,
+                  borderRadius: '50%',
+                  background: c.hex,
+                }}
+              />
+              {c.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* 포항 지도 핀 표시 영역 */}
@@ -729,7 +796,6 @@ export default function App() {
                     지도에서 보기
                   </button>
 
-                  {/* 방문예정 / 방문완료 선택 드롭다운 */}
                   <select
                     aria-label="방문 상태"
                     value={spot.visited ? 'visited' : 'planned'}
@@ -773,7 +839,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* 카드별 마커 5색 변경 버튼 */}
               <div
                 style={{
                   display: 'flex',
